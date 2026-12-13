@@ -1,79 +1,74 @@
 #!/usr/bin/env python3
+"""Generate Markdown and plain text career summaries from the HTML documents."""
 import html
 import re
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
-INPUT_HTML = ROOT / "index.html"
-OUTPUT_TXT = ROOT / "resume-summary.txt"
 
 
-def strip_tags(text: str) -> str:
-    no_tags = re.sub(r"<[^>]+>", "", text)
-    collapsed = re.sub(r"\s+", " ", no_tags).strip()
-    return html.unescape(collapsed)
+def clean(fragment: str) -> str:
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", "", fragment)).split())
 
 
-def format_position(text: str) -> str:
-    words = text.lower().split()
-    acronyms = {
-        "ai": "AI",
-        "cpu": "CPU",
-        "dsp": "DSP",
-        "gpu": "GPU",
-        "hal": "HAL",
-        "sdk": "SDK",
-        "tws": "TWS",
-    }
-    return " ".join(acronyms.get(word, word.capitalize()) for word in words)
+def fields(document: str, pattern: str) -> list[str]:
+    return [clean(fragment) for fragment in re.findall(pattern, document, re.S)]
+
+
+def required(document: str, pattern: str) -> str:
+    values = fields(document, pattern)
+    if len(values) != 1:
+        raise ValueError(f"Expected one match for {pattern}, found {len(values)}")
+    return values[0]
+
+
+def section(document: str, heading: str) -> str:
+    match = re.search(rf"<h2>{re.escape(heading)}</h2>(.*?)</section>", document, re.S)
+    if not match:
+        raise ValueError(f"Missing section: {heading}")
+    return match[1]
+
+
+def bullets(lines: list[str]) -> str:
+    return "\n".join(f"- {line}" for line in lines)
+
+
+def save(name: str, blocks: list[str]) -> None:
+    markdown = "\n\n".join(blocks) + "\n"
+    plain = re.sub(r"^#{1,6} ", "", markdown, flags=re.M)
+    for extension, content in (("md", markdown), ("txt", plain)):
+        (ROOT / f"{name}.{extension}").write_text(content, encoding="utf-8")
 
 
 def main() -> None:
-    src = INPUT_HTML.read_text(encoding="utf-8")
-
-    eyebrow_match = re.search(r"<p class=\"eyebrow\">(.*?)</p>", src, flags=re.S)
-    subtitle_match = re.search(r"<p class=\"subtitle\">\s*(.*?)\s*</p>", src, flags=re.S)
-    if not eyebrow_match or not subtitle_match:
-        raise SystemExit("포지셔닝 섹션을 찾을 수 없습니다.")
-
-    section_match = re.search(
-        r"<h2>\s*경력 요약\s*</h2>\s*<div class=\"timeline\">(.*?)</div>\s*</section>",
-        src,
-        flags=re.S,
-    )
-    if not section_match:
-        raise SystemExit("경력 요약 섹션을 찾을 수 없습니다.")
-
-    timeline_html = section_match.group(1)
-    articles = re.findall(r"<article>(.*?)</article>", timeline_html, flags=re.S)
-
-    lines = [
-        "[포지셔닝]",
-        format_position(strip_tags(eyebrow_match.group(1))),
-        strip_tags(subtitle_match.group(1)),
-        "",
-        "[경력 요약]",
+    resume = (ROOT / "index.html").read_text(encoding="utf-8")
+    career = (ROOT / "career.html").read_text(encoding="utf-8")
+    intro = [
+        required(resume, r'<p class="position">(.*?)</p>'),
+        required(resume, r'<p class="contact">서울 \| (경력 [^|]+) \|'),
     ]
-    for block in articles:
-        period = strip_tags(re.search(r"<div class=\"period\">(.*?)</div>", block, flags=re.S).group(1))
-        title = strip_tags(re.search(r"<h3>(.*?)</h3>", block, flags=re.S).group(1))
-        role = strip_tags(re.search(r"<p class=\"role-meta\">(.*?)</p>", block, flags=re.S).group(1))
-        items = re.findall(r"<li(?! class=\"sub-item\")(?:[^>]*)>(.*?)</li>", block, flags=re.S)
-        sub_items = re.findall(r"<li class=\"sub-item\">(.*?)</li>", block, flags=re.S)
+    overview = fields(section(career, "경력 개요"), r"<p>(.*?)</p>")
+    skills = bullets(fields(section(career, "기술 스택"), r"<li>(.*?)</li>"))
+    short = ["# 리멤버 입력용 경력 요약", "## 프로필", *intro, *overview, "## 주요 기술", skills, "## 회사별 경력"]
 
-        lines.append("")
-        lines.append(f"- 기간: {period}")
-        lines.append(f"  회사/직무: {title}")
-        lines.append(f"  {role}")
-        lines.append("  주요 내용:")
-        for item in items:
-            lines.append(f"  - {strip_tags(item)}")
-        for item in sub_items:
-            lines.append(f"    * {strip_tags(item)}")
+    for article in re.findall(r'<article class="job">(.*?)</article>', section(resume, "경력 사항"), re.S):
+        company = required(article, r"<h3>(.*?)</h3>")
+        period = required(article, r"<span>(.*?)</span>")
+        role = required(article, r'<p class="job-role">(.*?)</p>')
+        short += [f"### {company} ({period})", role, bullets(fields(article, r"<li>(.*?)</li>"))]
 
-    OUTPUT_TXT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"생성 완료: {OUTPUT_TXT}")
+    # Keep the detailed version available for career fields with more room.
+    projects = []
+    for article in re.findall(r'<article class="detail-block">(.*?)</article>', section(career, "프로젝트 상세"), re.S):
+        title = required(article, r"<h3>(.*?)</h3>")
+        company_period = required(article, r"<p><strong>회사/기간</strong>:\s*(.*?)</p>")
+        outcome = required(article, r'<p class="role-meta">(.*?)</p>')
+        projects += [f"### {title}", f"{company_period}\n{outcome}", bullets(fields(article, r"<li>(.*?)</li>"))]
+    if not projects:
+        raise ValueError("No career projects found")
+    save("resume-summary", short + ["## 프로젝트 상세", *projects])
+    save("career-summary", ["# 경력기술서 요약", *intro, "## 경력 개요", *overview, "## 프로젝트 상세", *projects, "## 기술 스택", skills])
 
 
 if __name__ == "__main__":
