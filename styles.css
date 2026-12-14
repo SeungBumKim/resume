@@ -126,9 +126,12 @@ li { margin: 2px 0; }
   h3 { font-size: 10pt; break-after: avoid; }
   .job { padding: 7px 0 10px; }
   .resume-document .document-header { padding-bottom: 9px; }
-  .resume-document section { margin-top: 13px; }
+  .resume-document { line-height: 1.36; zoom: 0.96; }
+  .resume-document section { margin-top: 9px; }
   .resume-document h2 { margin-bottom: 5px; }
-  .resume-document .job { padding: 6px 0 8px; }
-  .career-document .detail-block { padding: 6px 0 11px; }
+  .resume-document .job { padding: 4px 0 5px; }
+  .resume-document .job-role { margin-bottom: 3px; }
+  .resume-document li { margin: 1px 0; }
+  .career-document .detail-block { padding: 6px 0 11px; break-inside: avoid; }
   .job-heading, .detail-block h3 { break-after: avoid; }
 }
