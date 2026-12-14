@@ -31,7 +31,7 @@ C/C++ 오디오 SDK 개발 및 SoC/DSP 플랫폼 통합
 
 - 양산 대상 헤드유닛용 오디오 SDK를 단독 개발하고 개발 PM을 겸함. 고객 요구사항 분석부터 Telechips 헤드유닛과 Qualcomm 기반 AAOS 헤드유닛의 SDK 적용 및 동작 검증까지 담당.
 - 차량용 외장 앰프 SDK 포팅과 실차 검증 환경 개발을 담당. SDK 적용 전후의 음향 효과를 검증해 후속 헤드유닛 양산 개발로 연결.
-- TWS 오디오 SDK 기술 리드로 알고리즘과 검증 담당자를 이끌고 DSP별 포팅을 단독 수행. QCC 및 Airoha 기반 양산 제품에 SDK 적용.
+- 무선 이어폰(TWS)용 오디오 SDK 기술 리드로 알고리즘과 검증 담당자를 이끌고 DSP별 포팅을 단독 수행. QCC 및 Airoha 기반 양산 제품에 SDK 적용.
 - 차량 오디오 튜닝 도구를 개발하고 실제 헤드유닛에서 동작 검증. 사내 음향 엔지니어가 실차 튜닝에 사용.
 - AI 추론 SDK를 macOS, Windows, Android/iOS에서 WebRTC와 연동하고 GAP9에 통합. NVIDIA Tegra 기반 헤드유닛의 GStreamer 오디오 경로에 음원 분리 SDK 적용.
 
@@ -100,7 +100,7 @@ Android 날씨 앱 개발, Linux 시스템 구축 및 웹 모니터링
 - 사내 추론 SDK가 여러 플랫폼에서 동작하도록 macOS, Windows, Android/iOS에서 WebRTC와 연동하고 GAP9 환경에 통합했습니다.
 - 모델 그래프를 구현하고 PyTorch, ONNX, TensorRT를 활용해 타깃별 추론 방식을 검토하고 최적화했습니다.
 
-### 1-4) TWS SDK 통합 및 최적화
+### 1-4) 무선 이어폰(TWS)용 오디오 SDK 통합 및 최적화
 
 가우디오랩, 2021.09 - 2023.12
 결과: QCC, Airoha, BES, Bluetrum 칩셋에 SDK를 포팅해 전달했습니다. 이 중 QCC와 Airoha 계열 일부 제품에 탑재되어 양산됐습니다.
@@ -137,7 +137,6 @@ Android 날씨 앱 개발, Linux 시스템 구축 및 웹 모니터링
 에스코어, 2015.08 - 2018.08
 결과: Windows, Ubuntu, macOS용 Tizen Studio의 Installer, Uninstaller, Package Manager 앱을 개발하고 배포했습니다.
 
-- 여러 팀과 함께 개발자가 도구를 사용하는 흐름을 검토하고, 설치, 업데이트, 제거 및 패키지 관리 화면을 개선하는 데 참여했습니다.
 - TypeScript 기반 VS Code 확장과 Tizen CLI를 연동해 IDE에서 프로젝트 생성, 빌드, 패키징을 지원했습니다.
 
 ### 4) 한국해양기상기술 | Android 날씨 앱 개발 및 기후예측 운영 환경 구축

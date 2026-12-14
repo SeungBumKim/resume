@@ -47,7 +47,7 @@
 - 사내 추론 SDK가 여러 플랫폼에서 동작하도록 macOS, Windows, Android/iOS에서 WebRTC와 연동하고 GAP9 환경에 통합했습니다.
 - 모델 그래프를 구현하고 PyTorch, ONNX, TensorRT를 활용해 타깃별 추론 방식을 검토하고 최적화했습니다.
 
-### 1-4) TWS SDK 통합 및 최적화
+### 1-4) 무선 이어폰(TWS)용 오디오 SDK 통합 및 최적화
 
 가우디오랩, 2021.09 - 2023.12
 결과: QCC, Airoha, BES, Bluetrum 칩셋에 SDK를 포팅해 전달했습니다. 이 중 QCC와 Airoha 계열 일부 제품에 탑재되어 양산됐습니다.
@@ -84,7 +84,6 @@
 에스코어, 2015.08 - 2018.08
 결과: Windows, Ubuntu, macOS용 Tizen Studio의 Installer, Uninstaller, Package Manager 앱을 개발하고 배포했습니다.
 
-- 여러 팀과 함께 개발자가 도구를 사용하는 흐름을 검토하고, 설치, 업데이트, 제거 및 패키지 관리 화면을 개선하는 데 참여했습니다.
 - TypeScript 기반 VS Code 확장과 Tizen CLI를 연동해 IDE에서 프로젝트 생성, 빌드, 패키징을 지원했습니다.
 
 ### 4) 한국해양기상기술 | Android 날씨 앱 개발 및 기후예측 운영 환경 구축
